@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-copilot
+  labels:
+    app: devops-copilot
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: devops-copilot
+  template:
+    metadata:
+      labels:
+        app: devops-copilot
+    spec:
+      containers:
+      - name: devops-copilot
+        image: devops-copilot-rag:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: FASTAPI_HOST
+          value: "0.0.0.0"
+        - name: FASTAPI_PORT
+          value: "8000"
+        - name: REDIS_HOST
+          value: redis-service
+        - name: JAEGER_HOST
+          value: jaeger-service
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+      volumes:
+      - name: config
+        configMap:
+          name: devops-copilot-config

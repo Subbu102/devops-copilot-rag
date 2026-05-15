@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: devops-copilot-config
+data:
+  settings.py: |
+    FASTAPI_HOST = "0.0.0.0"
+    FASTAPI_PORT = 8000
+    DEBUG = False
+    REDIS_HOST = "redis-service"
+    REDIS_PORT = 6379
+    JAEGER_HOST = "jaeger-service"
+    LOG_LEVEL = "INFO"

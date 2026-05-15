@@ -1,0 +1,16 @@
+"""Alert Rules for DevOps Copilot"""
+groups:
+  - name: devops_copilot_alerts
+    interval: 30s
+    rules:
+      - alert: HighQueryLatency
+        expr: histogram_quantile(0.95, devops_copilot_query_duration_seconds) > 5
+        for: 5m
+        annotations:
+          summary: "High query latency detected"
+          
+      - alert: LowCacheHitRate
+        expr: devops_copilot_cache_hits_total / (devops_copilot_cache_hits_total + devops_copilot_cache_misses_total) < 0.5
+        for: 10m
+        annotations:
+          summary: "Cache hit rate is below threshold"
